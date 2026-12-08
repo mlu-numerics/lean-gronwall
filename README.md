@@ -1,0 +1,68 @@
+# Lean-Arbeitsblatt: Die diskrete Gronwall-Ungleichung
+
+Ein Einstieg in Lean 4 und Mathlib für die AG Numerische Mathematik.
+Neun kurze Level führen Schritt für Schritt die Taktiken und Lemmata ein, die man
+für einen Beweis der diskreten Gronwall-Ungleichung braucht. Die Idee stammt aus den
+Lean-Spielen auf <https://adam.math.hhu.de/>.
+
+## Aufbau
+
+| Datei | Thema | Neu eingeführt |
+|---|---|---|
+| `Level1.lean` | Ungleichungen in ℝ | `norm_num`, `linarith` |
+| `Level2.lean` | Folgen, Hypothesen mit `∀` | `exact`, `have`, `intro` |
+| `Level3.lean` | Rechenketten | `ring`, `calc` |
+| `Level4.lean` | Monotonie der Multiplikation | `mul_le_mul_of_nonneg_left`, `gcongr`, `exact?` |
+| `Level5.lean` | Induktion, Bernoulli-Ungleichung | `induction`, `simp`, `push_cast`, `nlinarith` |
+| `Level6.lean` | **Endgegner:** homogene diskrete Gronwall-Ungleichung | alles zusammen |
+| `Level7.lean` | Bonus: Exponentialschranke | `Real.add_one_le_exp`, `Real.exp_nat_mul` |
+| `Level8.lean` | Inhomogener Fall (Euler-Fehler), Vorlage für die KI-Demo | `one_le_pow₀`, `le_mul_of_one_le_left` |
+| `Ausblick.lean` | Mathlibs `discrete_gronwall` anwenden | `simpa using` |
+
+* `Arbeitsblatt/` – die Aufgaben, Beweise durch `sorry` ersetzt, mit Tipps.
+* `Loesungen/` – vollständige Beweise.
+
+Die Sätze im Überblick (für `u : ℕ → ℝ`, `b, c ≥ 0`):
+
+* Level 6: `u (n+1) ≤ (1 + c) * u n` ⟹ `u n ≤ (1 + c)^n * u 0`
+* Level 7: zusätzlich `u 0 ≥ 0` ⟹ `u n ≤ exp(n c) * u 0`
+* Level 8: `u (n+1) ≤ (1 + c) * u n + b` ⟹ `u n ≤ (1 + c)^n * (u 0 + n b)`
+
+## Einrichtung
+
+Voraussetzung: [elan](https://github.com/leanprover/elan) (Toolchain-Manager für Lean),
+Git und ca. 6 GB freier Plattenplatz.
+
+```bash
+# elan installieren (Linux/macOS)
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+
+git clone <repo-url> gronwall-arbeitsblatt
+cd gronwall-arbeitsblatt
+lake exe cache get   # vorkompilierte Mathlib laden (wichtig, sonst Stunden!)
+lake build           # prüft die Lösungen
+```
+
+Editor: VS Code mit der Erweiterung **lean4** oder NeoVim mit
+[`lean.nvim`](https://github.com/Julian/lean.nvim). Die Datei öffnen, den Cursor in
+einen Beweis setzen und im *Infoview* den Beweiszustand ansehen.
+
+Ohne Installation: Die Level-Dateien lassen sich auch in
+<https://live.lean-lang.org> einfügen (Mathlib ist dort verfügbar; Level 7 importiert
+Level 6 – dafür beide Dateien zusammenkopieren).
+
+## Versionen
+
+Geprüft mit Lean `v4.36.0` und Mathlib `v4.36.0` (alle Lösungen kompilieren ohne `sorry`). Mathlib benennt Lemmata
+gelegentlich um; bei Fehlern nach einem Update hilft meist `exact?` oder die
+[Mathlib-Dokumentation](https://leanprover-community.github.io/mathlib4_docs/).
+
+## Rückfallebene für die Live-Session
+
+Der Branch `demo` löst die Level im Ordner `Arbeitsblatt/` nacheinander, ein Commit
+pro Level, markiert mit den Tags `stufe-1` … `stufe-8` und `stufe-ausblick`.
+Hängt es live, springt man einfach zum nächsten Stand:
+
+```bash
+git checkout stufe-6
+```

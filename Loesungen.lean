@@ -1,0 +1,9 @@
+import Loesungen.Level1
+import Loesungen.Level2
+import Loesungen.Level3
+import Loesungen.Level4
+import Loesungen.Level5
+import Loesungen.Level6
+import Loesungen.Level7
+import Loesungen.Level8
+import Loesungen.Ausblick

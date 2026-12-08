@@ -1,0 +1,15 @@
+name = "GronwallArbeitsblatt"
+defaultTargets = ["Loesungen"]
+# Unsere Dateien nutzen bewusst (noch) nicht das Modulsystem von Lean.
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Arbeitsblatt"
+
+[[lean_lib]]
+name = "Loesungen"

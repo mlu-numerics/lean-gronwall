@@ -1,0 +1,43 @@
+import Mathlib
+
+/-!
+# Level 5 – Induktion über ℕ
+
+**Neue Taktiken**
+
+* `induction n with | zero => … | succ n ih => …` – vollständige Induktion.
+  Im Fall `succ` heißt die Induktionsvoraussetzung `ih`, das Ziel ist die
+  Aussage für `n + 1`.
+* `simp` – vereinfacht mit einer großen Sammlung von Rechenregeln
+  (z. B. `x ^ 0 = 1`, `1 * x = x`). Ideal für Induktionsanfänge.
+* `nlinarith` – wie `linarith`, multipliziert aber zusätzlich Hypothesen
+  miteinander. Man kann ihm Hilfsfakten in eckigen Klammern mitgeben.
+
+Wichtig: `n` muss im Satz eine *Variable vor dem Doppelpunkt* sein, sonst gibt
+es nichts zu induzieren.
+-/
+
+namespace Level5
+
+/-- Eine monoton fallende Folge bleibt unter ihrem Startwert. -/
+example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) (n : ℕ) : u n ≤ u 0 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc u (n+1) ≤ u n := h n
+      _ ≤ u 0 := ih
+
+/-- **Bernoulli-Ungleichung** `1 + n c ≤ (1 + c)^n` für `c ≥ 0`.
+Beachte die Typumwandlung `(n : ℝ)`: Lean unterscheidet `n : ℕ` und seine
+Einbettung in `ℝ`. `push_cast` schiebt diese Umwandlungen nach innen. -/
+theorem bernoulli (c : ℝ) (hc : 0 ≤ c) (n : ℕ) : 1 + n * c ≤ (1 + c) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    push_cast
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    calc 1 + (n + 1) * c ≤ (1 + n * c) * (1 + c) := by nlinarith [mul_nonneg hn (mul_nonneg hc hc)]
+      _ ≤ (1 + c) ^ n * (1 + c) := mul_le_mul_of_nonneg_right ih (by linarith)
+      _ = (1 + c) ^ (n + 1) := by ring
+
+end Level5

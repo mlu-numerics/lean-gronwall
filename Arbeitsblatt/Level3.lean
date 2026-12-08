@@ -16,16 +16,16 @@ namespace Level3
 
 /-- Binomische Formel: reine Ringrechnung. -/
 example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
-  sorry
+  ring
 
 /-- Diese Umformung brauchen wir im Induktionsschritt des Endgegners:
 `ring` kennt `x ^ (n+1) = x ^ n * x` auch für eine Variable `n`. -/
 example (c x : ℝ) (n : ℕ) : (1 + c) * ((1 + c) ^ n * x) = (1 + c) ^ (n + 1) * x := by
-  sorry
+  ring
 
 /-- Eine `calc`-Kette: jede Zeile hat ihre eigene Begründung. -/
 example (x y z : ℝ) (h₁ : x ≤ y) (h₂ : y + 1 = z) : x ≤ z - 1 := by
-  calc x ≤ y := sorry
-    _ = z - 1 := by sorry
+  calc x ≤ y := h₁
+    _ = z - 1 := by linarith
 
 end Level3

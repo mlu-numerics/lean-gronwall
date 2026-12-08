@@ -60,9 +60,20 @@ gelegentlich um; bei Fehlern nach einem Update hilft meist `exact?` oder die
 ## Rückfallebene für die Live-Session
 
 Der Branch `demo` löst die Level im Ordner `Arbeitsblatt/` nacheinander, ein Commit
-pro Level, markiert mit den Tags `stufe-1` … `stufe-8` und `stufe-ausblick`.
-Hängt es live, springt man einfach zum nächsten Stand:
+pro Level (Commit-Nachricht „Demo: LevelN gelöst“). Hängt es live, springt man
+einfach zum nächsten Stand:
 
 ```bash
+git log --oneline demo          # ein Commit pro Level
+git checkout <commit-hash>
+```
+
+Bequemer mit Tags `stufe-1` … `stufe-8`, `stufe-ausblick` (einmalig lokal anlegen):
+
+```bash
+for L in Level1 Level2 Level3 Level4 Level5 Level6 Level7 Level8 Ausblick; do
+  t=$(echo "$L" | sed 's/Level/stufe-/; s/Ausblick/stufe-ausblick/')
+  git tag "$t" "$(git log origin/demo --format=%h --grep="Demo: $L gelöst")"
+done
 git checkout stufe-6
 ```

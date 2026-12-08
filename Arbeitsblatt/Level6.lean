@@ -18,10 +18,11 @@ namespace Level6
 theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
     (h : ∀ n, u (n+1) ≤ (1 + c) * u n) (n : ℕ) :
     u n ≤ (1 + c) ^ n * u 0 := by
-  -- Fahrplan: Induktion über `n`; im Schritt eine `calc`-Kette
-  --   u (n+1) ≤ (1 + c) * u n                ← Hypothese `h`
-  --           ≤ (1 + c) * ((1 + c) ^ n * u 0) ← Induktionsvoraussetzung + Level 4
-  --           = (1 + c) ^ (n+1) * u 0          ← `ring`
-  sorry
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc u (n+1) ≤ (1 + c) * u n := h n
+      _ ≤ (1 + c) * ((1 + c) ^ n * u 0) := mul_le_mul_of_nonneg_left ih (by linarith)
+      _ = (1 + c) ^ (n+1) * u 0 := by ring
 
 end Level6

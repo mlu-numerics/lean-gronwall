@@ -18,15 +18,18 @@ namespace Level2
 
 /-- Eine `∀`-Hypothese wird wie eine Funktion auf `0` angewendet. -/
 example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) : u 1 ≤ u 0 := by
-  sorry
+  exact h 0
 
 /-- Zwei Instanzen der Hypothese erzeugen und mit `linarith` verketten. -/
 example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) : u 2 ≤ u 0 := by
-  -- Tipp: zuerst zwei `have`, dann `linarith`.
-  sorry
+  have h₁ : u 2 ≤ u 1 := h 1
+  have h₀ : u 1 ≤ u 0 := h 0
+  linarith
 
 /-- Ein `∀`-Ziel: zuerst `intro`, dann wie gewohnt. -/
 example (u : ℕ → ℝ) (C : ℝ) (h : ∀ n, u n ≤ C) : ∀ n, u n - 1 ≤ C := by
-  sorry
+  intro n
+  have hn : u n ≤ C := h n
+  linarith
 
 end Level2

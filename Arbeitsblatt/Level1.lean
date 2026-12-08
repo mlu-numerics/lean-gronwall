@@ -22,20 +22,20 @@ namespace Level1
 /-- Konkrete Zahlen: `norm_num` genügt. Die Typangabe `(2 : ℝ)` ist nötig, sonst würde
 Lean die Zahlen als natürliche Zahlen lesen. -/
 example : (2 : ℝ) + 3 ≤ 6 := by
-  sorry
+  norm_num
 
 /-- Zwei Hypothesen addieren: genau dafür ist `linarith` gemacht. -/
 example (x y : ℝ) (h₁ : x ≤ 2) (h₂ : y ≤ 3) : x + y ≤ 5 := by
-  sorry
+  linarith
 
 /-- Eine kleine Abschätzung, wie sie in Fehleranalysen ständig vorkommt. -/
 example (a b : ℝ) (hb : 0 ≤ b) : a ≤ a + b := by
-  sorry
+  linarith
 
 /-- `linarith` kann auch mit Konstanten multiplizieren: aus `x ≤ 1` folgt `3 * x ≤ 3`.
 Produkte zweier *Variablen* sind dagegen nichtlinear – das schafft `linarith` nicht
 (siehe Level 4). -/
 example (x : ℝ) (h : x ≤ 1) : 3 * x + 1 ≤ 4 := by
-  sorry
+  linarith
 
 end Level1

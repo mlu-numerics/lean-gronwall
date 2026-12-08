@@ -22,10 +22,10 @@ namespace Level5
 /-- Eine monoton fallende Folge bleibt unter ihrem Startwert. -/
 example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) (n : ℕ) : u n ≤ u 0 := by
   induction n with
-  | zero => sorry
+  | zero => simp
   | succ n ih =>
-    -- Ziel: `u (n + 1) ≤ u 0`, Induktionsvoraussetzung `ih : u n ≤ u 0`
-    sorry
+    calc u (n+1) ≤ u n := h n
+      _ ≤ u 0 := ih
 
 /-- **Bernoulli-Ungleichung** `1 + n c ≤ (1 + c)^n` für `c ≥ 0`.
 Beachte die Typumwandlung `(n : ℝ)`: Lean unterscheidet `n : ℕ` und seine
@@ -36,12 +36,8 @@ theorem bernoulli (c : ℝ) (hc : 0 ≤ c) (n : ℕ) : 1 + n * c ≤ (1 + c) ^ n
   | succ n ih =>
     push_cast
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    calc 1 + (n + 1) * c ≤ (1 + n * c) * (1 + c) := by
-          -- Tipp: `nlinarith` mit dem Hilfsfakt `mul_nonneg hn (mul_nonneg hc hc)`
-          sorry
-      _ ≤ (1 + c) ^ n * (1 + c) := by
-          -- Tipp: wie Level 4, aber Faktor rechts: `mul_le_mul_of_nonneg_right`
-          sorry
-      _ = (1 + c) ^ (n + 1) := by sorry
+    calc 1 + (n + 1) * c ≤ (1 + n * c) * (1 + c) := by nlinarith [mul_nonneg hn (mul_nonneg hc hc)]
+      _ ≤ (1 + c) ^ n * (1 + c) := mul_le_mul_of_nonneg_right ih (by linarith)
+      _ = (1 + c) ^ (n + 1) := by ring
 
 end Level5

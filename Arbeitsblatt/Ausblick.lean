@@ -22,8 +22,8 @@ namespace Ausblick
 theorem gronwall_mathlib (u : ℕ → ℝ) (b c : ℝ) (hb : 0 ≤ b) (hc : 0 ≤ c) (hu₀ : 0 ≤ u 0)
     (h : ∀ n, u (n+1) ≤ (1 + c) * u n + b) (n : ℕ) :
     u n ≤ (u 0 + n * b) * Real.exp (n * c) := by
-  -- Tipp: `discrete_gronwall` mit `b := fun _ => b`, `c := fun _ => c`, `n₀ := 0`
-  -- anwenden und das Ergebnis mit `simpa using …` vereinfachen.
-  sorry
+  have := discrete_gronwall (u := u) (b := fun _ => b) (c := fun _ => c) (n₀ := 0) hu₀
+    (fun n _ => h n) (fun _ _ => hc) (fun _ _ => hb) (Nat.zero_le n)
+  simpa using this
 
 end Ausblick

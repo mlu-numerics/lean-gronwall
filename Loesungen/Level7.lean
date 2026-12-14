@@ -27,7 +27,8 @@ theorem gronwall_exp (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c) (hu₀ : 0 ≤ u
     u n ≤ Real.exp (n * c) * u 0 := by
   calc u n ≤ (1 + c) ^ n * u 0 := Level6.gronwall_homogen u c hc h n
     _ ≤ Real.exp c ^ n * u 0 := by
-      gcongr <;> linarith [Real.add_one_le_exp c]
+      gcongr
+      linarith [Real.add_one_le_exp c]
     _ = Real.exp (n * c) * u 0 := by rw [Real.exp_nat_mul]
 
 end Level7

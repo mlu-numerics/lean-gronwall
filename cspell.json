@@ -1,0 +1,50 @@
+{
+  "version": "0.2",
+  "language": "en,de",
+  "words": [
+    "aesop",
+    "Autoformalisierung",
+    "Autoformalisierungs",
+    "bernoulli",
+    "elab",
+    "elan",
+    "exp",
+    "Exponentialform",
+    "Exponentialschranke",
+    "Finset",
+    "gcongr",
+    "gronwall",
+    "Gronwall",
+    "Grönwall",
+    "hpow",
+    "Infoview",
+    "lake",
+    "Lemmasuche",
+    "linarith",
+    "Lipschitz",
+    "Loesungen",
+    "mathlib",
+    "Mathlibs",
+    "nlinarith",
+    "nonneg",
+    "norm_num",
+    "nvim",
+    "olean",
+    "omega",
+    "oneline",
+    "positivity",
+    "rfl",
+    "simp",
+    "simpa",
+    "succ",
+    "vorkompilierte",
+    "zusammenkopieren"
+  ],
+  "ignorePaths": [
+    ".lake/**",
+    "lake-manifest.json"
+  ],
+  "ignoreRegExpList": [
+    "\\b[a-z]+(_[a-z0-9₀-₉]+)+\\b"
+  ]
+}

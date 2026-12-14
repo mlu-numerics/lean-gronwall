@@ -27,7 +27,7 @@ theorem gronwall_exp (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c) (hu₀ : 0 ≤ u
     u n ≤ Real.exp (n * c) * u 0 := by
   calc u n ≤ (1 + c) ^ n * u 0 := sorry  -- Tipp: Satz aus Level 6
     _ ≤ Real.exp c ^ n * u 0 := by
-      -- Tipp: `gcongr <;> linarith [Real.add_one_le_exp c]`
+      -- Tipp: `gcongr`, danach `linarith [Real.add_one_le_exp c]`
       sorry
     _ = Real.exp (n * c) * u 0 := by sorry  -- Tipp: `rw [Real.exp_nat_mul]`
 

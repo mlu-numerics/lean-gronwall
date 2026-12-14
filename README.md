@@ -37,8 +37,8 @@ Git und ca. 6 GB freier Plattenplatz.
 # elan installieren (Linux/macOS)
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
 
-git clone <repo-url> gronwall-arbeitsblatt
-cd gronwall-arbeitsblatt
+git clone https://github.com/mlu-numerics/lean-gronwall.git
+cd lean-gronwall
 lake exe cache get   # vorkompilierte Mathlib laden (wichtig, sonst Stunden!)
 lake build           # prüft die Lösungen
 ```

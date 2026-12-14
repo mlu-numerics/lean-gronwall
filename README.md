@@ -47,6 +47,10 @@ Editor: VS Code mit der Erweiterung **lean4** oder NeoVim mit
 [`lean.nvim`](https://github.com/Julian/lean.nvim). Die Datei öffnen, den Cursor in
 einen Beweis setzen und im *Infoview* den Beweiszustand ansehen.
 
+Rechtschreibprüfung: Die `cspell.json` im Projekt bringt der VS-Code-Erweiterung
+*Code Spell Checker* Lean- und Mathlib-Begriffe bei. Für deutsche Kommentare
+zusätzlich die Erweiterung *German - Code Spell Checker* installieren.
+
 Ohne Installation: Die Level-Dateien lassen sich auch in
 <https://live.lean-lang.org> einfügen (Mathlib ist dort verfügbar; Level 7 importiert
 Level 6 – dafür beide Dateien zusammenkopieren).

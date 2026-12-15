@@ -13,7 +13,7 @@ Lean-Spielen auf <https://adam.math.hhu.de/>.
 | `Level2.lean` | Folgen, Hypothesen mit `∀` | `exact`, `have`, `intro` |
 | `Level3.lean` | Rechenketten | `ring`, `calc` |
 | `Level4.lean` | Monotonie der Multiplikation | `mul_le_mul_of_nonneg_left`, `gcongr`, `exact?` |
-| `Level5.lean` | Induktion, Bernoulli-Ungleichung | `induction`, `simp`, `push_cast`, `nlinarith` |
+| `Level5.lean` | Induktion, Bernoulli-Ungleichung | `induction`, `simp`, `push_cast`, `positivity` |
 | `Level6.lean` | **Endgegner:** homogene diskrete Gronwall-Ungleichung | alles zusammen |
 | `Level7.lean` | Bonus: Exponentialschranke | `Real.add_one_le_exp`, `Real.exp_nat_mul` |
 | `Level8.lean` | Inhomogener Fall (Euler-Fehler), Vorlage für die KI-Demo | `one_le_pow₀`, `le_mul_of_one_le_left` |

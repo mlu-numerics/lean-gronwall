@@ -10,8 +10,12 @@ import Mathlib
   Aussage für `n + 1`.
 * `simp` – vereinfacht mit einer großen Sammlung von Rechenregeln
   (z. B. `x ^ 0 = 1`, `1 * x = x`). Ideal für Induktionsanfänge.
-* `nlinarith` – wie `linarith`, multipliziert aber zusätzlich Hypothesen
-  miteinander. Man kann ihm Hilfsfakten in eckigen Klammern mitgeben.
+* `push_cast` – schiebt Typumwandlungen nach innen, z. B. `↑(n + 1)` zu `↑n + 1`.
+* `positivity` – beweist Ziele `0 ≤ …` bzw. `0 < …` durch Zerlegen des Ausdrucks
+  (Produkte, Summen, Quadrate, eingebettete natürliche Zahlen, Hypothesen wie `0 ≤ c`).
+
+Zum Vergleich: `nlinarith` multipliziert je *zwei* Hypothesen miteinander. Für
+`0 ≤ n * c * c` (drei Faktoren) reicht das nicht – `positivity` schon.
 
 Wichtig: `n` muss im Satz eine *Variable vor dem Doppelpunkt* sein, sonst gibt
 es nichts zu induzieren.
@@ -35,9 +39,15 @@ theorem bernoulli (c : ℝ) (hc : 0 ≤ c) (n : ℕ) : 1 + n * c ≤ (1 + c) ^ n
   | zero => simp
   | succ n ih =>
     push_cast
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    calc 1 + (n + 1) * c ≤ (1 + n * c) * (1 + c) := by nlinarith [mul_nonneg hn (mul_nonneg hc hc)]
-      _ ≤ (1 + c) ^ n * (1 + c) := mul_le_mul_of_nonneg_right ih (by linarith)
+    calc 1 + (n + 1) * c ≤ (1 + n * c) * (1 + c) := by
+          -- rechte Seite so umformen, dass der Unterschied `n * c * c` sichtbar wird
+          have t1 : (1 + n * c) * (1 + c) = 1 + (n + 1) * c + n * c * c := by ring
+          rw [t1]
+          have t2 : 0 ≤ (n : ℝ) * c * c := by positivity
+          linarith
+      _ ≤ (1 + c) ^ n * (1 + c) := by
+          have t3 : 0 ≤ 1 + c := by linarith
+          exact mul_le_mul_of_nonneg_right ih t3
       _ = (1 + c) ^ (n + 1) := by ring
 
 end Level5

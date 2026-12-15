@@ -403,6 +403,35 @@ theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
     Gegenbeispiel $c = -2$: $u = (1, -5, 5)$.}
 \end{frame}
 
+\begin{frame}[fragile]{Level 6: Ist der Beweis wirklich fertig?}
+  \begin{lstlisting}
+#print axioms Level6.gronwall_homogen
+  \end{lstlisting}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Arbeitsblatt (noch mit \code{sorry}):}
+      \begin{infoview}\footnotesize
+        [propext, \textcolor{akzent}{sorryAx}, Classical.choice, Quot.sound]
+      \end{infoview}
+      \vspace{0.3em}
+      \textbf{Gelöst:}
+      \begin{infoview}\footnotesize
+        [propext, Classical.choice, Quot.sound]
+      \end{infoview}
+    \end{column}
+    \begin{column}{0.45\textwidth}\small
+      \begin{itemize}
+        \item \code{propext}: äquivalente Aussagen sind gleich
+        \item \code{Quot.sound}: Quotienten (\(\Rightarrow\) Funktionsextensionalität)
+        \item \code{Classical.choice}: Auswahlaxiom, kommt über \(\mathbb{R}\) herein
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \pointe{\code{sorryAx} oder ein eigenes \code{axiom} in der Liste: nicht fertig,
+    auch wenn das \code{sorry} tief in einem Hilfslemma steckt. So wurden z.\,B.
+    die Schlusssätze der Riemann-Formalisierung geprüft.}
+\end{frame}
+
 \begin{frame}{Zum Selbststudium: Level 7, 8 und Ausblick}
   \begin{itemize}
     \item \textbf{Level 7}: $u_0 \ge 0 \;\Rightarrow\; u_n \le e^{nc}\,u_0$
@@ -504,6 +533,7 @@ theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
         \code{push\_cast} & Casts nach innen \\
         \code{simp}, \code{simp?} & vereinfachen (und zeigen wie) \\
         \code{exact?} & Lemma in Mathlib suchen \\
+        \code{\#print axioms} & benutzte Axiome zeigen \\
         \bottomrule
       \end{tabular}
     \end{column}

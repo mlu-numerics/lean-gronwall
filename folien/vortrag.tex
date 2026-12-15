@@ -131,12 +131,15 @@
 \begin{frame}{Warum gerade jetzt?}
   \begin{itemize}
     \item \textbf{Große Formalisierungen} sind machbar geworden: Liquid Tensor
-          Experiment (Scholze, 2022), PFR-Vermutung (Tao u.\,a., 2023, in rund
-          drei Wochen), laufendes Projekt zu Fermats letztem Satz (Buzzard).
-    \item \textbf{KI + Lean}: Sprachmodelle schlagen Beweise vor, Lean prüft sie.
-          AlphaProof erreichte 2024 Silbermedaillen-Niveau bei der IMO, mit Beweisen in Lean.
-    \item \textbf{Autoformalisierung}: Papiermathematik $\to$ Lean-Code.
-          Das Ergebnis ist überprüfbar, nicht nur plausibel.
+          Experiment (Scholze, 2022), PFR-Vermutung (Tao u.\,a., 2023).
+    \item \textbf{Fermats letzter Satz} (Sept.\ 2026): erster vollständiger
+          Lean-Beweis, von Claude in 11 Tagen weitgehend autonom erstellt
+          (13 Mio.\ Zeilen Lean).
+    \item \textbf{Riemann-Vermutung} (Nov.\ 2026): L.\ Alpöge veröffentlicht mit
+          Claude einen Lean-Beweis (17 Mio.\ Zeilen), Lean FRO und Mathlib
+          Initiative bestätigen am Folgetag Aussage \emph{und} Beweis.
+    \item Das Verstehen der Beweise durch Menschen läuft noch, die
+          \emph{Korrektheit} ist bereits maschinell gesichert.
   \end{itemize}
   \pointe{Für uns interessant: Fehlerabschätzungen, Stabilitätsbeweise,
     Konvergenzsätze sind genau die Art von Rechenketten, die sich gut
@@ -167,6 +170,8 @@
           ist klein und verlässlich.
     \item Deshalb kann man auch KI-generierten Beweisen trauen, aber nur, wenn
           die \emph{Aussage} stimmt. Die muss man selbst lesen!
+    \item Beispiel Riemann-Vermutung: Abgleich der Aussage mit Mathlib,
+          Neuübersetzung aller Module, unabhängig geschriebene Kernel.
   \end{itemize}
 \end{frame}
 

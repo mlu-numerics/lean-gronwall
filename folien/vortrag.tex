@@ -1,0 +1,498 @@
+% Vortrag: Lean 4 für die Numerik
+% Übersetzen mit:  latexmk vortrag.tex   (XeLaTeX, siehe latexmkrc)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{moloch}
+\usepackage{fontspec}
+% Deutsch: babel, falls installiert (texlive-lang-german), sonst polyglossia
+\IfFileExists{ngerman.ldf}
+  {\usepackage[ngerman]{babel}}
+  {\usepackage{polyglossia}\setdefaultlanguage[spelling=new]{german}}
+\usepackage{unicode-math}
+\usepackage{minted}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs}
+
+% Fließtext: Fira Sans (passt zum Theme), sonst Latin Modern Sans bzw. DejaVu Sans
+\IfFontExistsTF{Fira Sans}
+  {\setsansfont{Fira Sans}[BoldFont={Fira Sans SemiBold}]}
+  {\IfFontExistsTF{Latin Modern Sans}{}{\setsansfont{DejaVu Sans}}}
+
+% Schrift für Lean-Code: braucht ℝ, ≤, ⊢, ∀, ↑, Indizes ₀–₉ usw.
+\IfFontExistsTF{DejaVu Sans Mono}
+  {\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}
+  {\setmonofont{Latin Modern Mono}}
+
+% ---------------------------------------------------------------------------
+% Farben und Code-Darstellung
+\definecolor{leanbg}{HTML}{F6F8FA}
+\definecolor{akzent}{HTML}{C0392B}
+
+% Lean-Code mit minted (Pygments ≥ 2.18 kennt Lean 4); braucht -shell-escape,
+% siehe latexmkrc
+\setminted{fontsize=\small, bgcolor=leanbg, style=friendly, autogobble}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Infoview-Attrappe
+\setbeamercolor{infoview}{bg=leanbg,fg=black}
+\newenvironment{infoview}
+  {\begin{beamercolorbox}[rounded=true,shadow=false,sep=6pt]{infoview}\ttfamily\small}
+  {\end{beamercolorbox}}
+
+% Kasten für „Pointe / Experiment“ auf den Level-Folien
+\newcommand{\pointe}[1]{%
+  \vfill\begin{beamercolorbox}[rounded=true,sep=5pt]{block title alerted}%
+  \small\textbf{Live:} #1\end{beamercolorbox}}
+
+% ---------------------------------------------------------------------------
+\title{Lean 4 für die Numerik}
+\subtitle{Eine Einführung mit Live-Formalisierung der diskreten Gronwall-Ungleichung}
+\author{AG Numerische Mathematik}
+\institute{Martin-Luther-Universität Halle-Wittenberg}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ===========================================================================
+\begin{frame}{Fahrplan}
+  \centering
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    \textbf{Teil} & \textbf{Zeit} \\
+    \midrule
+    1\enspace Was ist Lean? Wie arbeitet man damit? & 7 min \\
+    2\enspace Technik und Einrichtung & 3 min \\
+    3\enspace \textbf{Live: die diskrete Gronwall-Ungleichung in 6 Levels} & \textbf{30 min} \\
+    4\enspace Fazit und Diskussion & 5 min \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.5em}
+  Alles zum Mitmachen und Nacharbeiten:\\[0.3em]
+  \code{https://github.com/mlu-numerics/lean-gronwall}
+\end{frame}
+
+% ===========================================================================
+\section{Was ist Lean?}
+
+\begin{frame}{Lean in einem Satz}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Lean 4} ist eine funktionale Programmiersprache \emph{und} ein
+      Beweisassistent.
+      \begin{itemize}
+        \item Mathematische Aussagen und Beweise werden als Code geschrieben.
+        \item Lean prüft jeden Beweis vollständig, bis auf die Axiome.
+        \item Entwickelt von Leonardo de Moura, heute getragen von der
+              \emph{Lean FRO} (seit 2023).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \textbf{Mathlib}: die Bibliothek der Community
+      \begin{itemize}
+        \item rund 190\,000 Sätze, 70\,000 Definitionen
+        \item von Gruppentheorie bis Maßtheorie
+        \item enthält seit 2026 sogar die \emph{diskrete Gronwall-Ungleichung}
+      \end{itemize}
+      {\footnotesize (Stand: Mathlib v4.36.0)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Warum gerade jetzt?}
+  \begin{itemize}
+    \item \textbf{Große Formalisierungen} sind machbar geworden: Liquid Tensor
+          Experiment (Scholze, 2022), PFR-Vermutung (Tao u.\,a., 2023, in rund
+          drei Wochen), laufendes Projekt zu Fermats letztem Satz (Buzzard).
+    \item \textbf{KI + Lean}: Sprachmodelle schlagen Beweise vor, Lean prüft sie.
+          AlphaProof erreichte 2024 Silbermedaillen-Niveau bei der IMO, mit Beweisen in Lean.
+    \item \textbf{Autoformalisierung}: Papiermathematik $\to$ Lean-Code.
+          Das Ergebnis ist überprüfbar, nicht nur plausibel.
+  \end{itemize}
+  \pointe{Für uns interessant: Fehlerabschätzungen, Stabilitätsbeweise,
+    Konvergenzsätze sind genau die Art von Rechenketten, die sich gut
+    formalisieren lassen.}
+\end{frame}
+
+\begin{frame}{Worauf man vertrauen muss: nur den Kernel}
+  \centering
+  \begin{tikzpicture}[
+      node distance=8mm,
+      box/.style={draw, rounded corners, align=center, minimum height=12mm,
+                  text width=27mm, font=\small},
+      arr/.style={-{Stealth[length=2.5mm]}, thick}]
+    \node[box] (who) {Mensch\\oder KI};
+    \node[box, right=of who] (tac) {Taktiken\\{\footnotesize suchen, dürfen irren}};
+    \node[box, right=of tac] (term) {Beweisterm\\{\footnotesize vollständig, explizit}};
+    \node[box, right=of term, fill=akzent!12, draw=akzent] (kern)
+      {\textbf{Kernel}\\{\footnotesize klein, prüft alles}};
+    \draw[arr] (who) -- (tac);
+    \draw[arr] (tac) -- (term);
+    \draw[arr] (term) -- (kern);
+    \node[below=4mm of kern, font=\Large, text=green!50!black] {$\checkmark$};
+  \end{tikzpicture}
+
+  \vspace{1em}
+  \begin{itemize}
+    \item Die Suche nach dem Beweis darf schlau und fehlbar sein, die Prüfung
+          ist klein und verlässlich.
+    \item Deshalb kann man auch KI-generierten Beweisen trauen, aber nur, wenn
+          die \emph{Aussage} stimmt. Die muss man selbst lesen!
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Aussagen sind Typen, Beweise sind Terme}
+  \begin{minted}{lean4}
+example (x y : ℝ) (h₁ : x ≤ 2) (h₂ : y ≤ 3) : x + y ≤ 5 := by
+  linarith
+  \end{minted}
+
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \code{(x y : ℝ)}: seien $x, y$ reell
+        \item \code{(h₁ : x ≤ 2)}: \code{h₁} ist ein \emph{Beweis} von $x \le 2$
+        \item nach \code{:} die Behauptung, nach \code{:=} der Beweis
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item Ein Satz ist eine \emph{Funktion}: Beweise der Annahmen
+              $\mapsto$ Beweis der Behauptung.
+        \item \code{∀ n, P n} ist eine Funktion: \code{h 0} beweist \code{P 0}.
+        \item \code{by} startet den Taktikmodus.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Der Beweiszustand: ein Dialog mit Lean}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{infoview}
+        x y : ℝ\\
+        h₁ : x ≤ 2\\
+        h₂ : y ≤ 3\\
+        ⊢ x + y ≤ 5
+      \end{infoview}
+      \vspace{0.5em}
+      {\footnotesize Infoview in VS Code: zeigt den Zustand an der Cursorposition.}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Über dem \code{⊢}: Kontext (Variablen, Hypothesen)
+        \item Unter dem \code{⊢}: das aktuelle Ziel
+        \item Jede Taktik verändert diesen Zustand.
+        \item Fertig bei \emph{No goals}.
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{Farben im Editor:} rot = Fehler, gelb = Warnung
+      (z.\,B.\ \code{sorry}), blau = Info, orangener Balken = wird noch geprüft.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===========================================================================
+\section{Technik und Einrichtung}
+
+\begin{frame}[fragile]{Einrichtung in vier Schritten}
+  \begin{minted}{bash}
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh   # 1. elan
+git clone https://github.com/mlu-numerics/lean-gronwall.git
+cd lean-gronwall
+lake exe cache get    # 2. vorkompilierte Mathlib (sonst Stunden!)
+lake build            # 3. alles prüfen
+  \end{minted}
+  \begin{itemize}
+    \item \textbf{elan} verwaltet Lean-Versionen (pro Projekt, siehe \code{lean-toolchain}).
+    \item \textbf{lake} ist Build-System und Paketmanager (\code{lakefile.toml}).
+    \item 4.\enspace\textbf{Editor}: VS Code + Erweiterung \emph{lean4},
+          oder NeoVim + \code{lean.nvim}.
+    \item Ohne Installation: \code{live.lean-lang.org} im Browser.
+    \item Platzbedarf ca.\ 6\,GB, Arbeitsspeicher ab 8\,GB empfohlen.
+  \end{itemize}
+\end{frame}
+
+% ===========================================================================
+\section{Live: Die diskrete Gronwall-Ungleichung}
+
+\begin{frame}{Das Ziel der Demo}
+  \begin{block}{Satz (diskrete Gronwall-Ungleichung, homogen)}
+    Sei $c \ge 0$ und $(u_n)$ eine reelle Folge mit
+    $u_{n+1} \le (1+c)\,u_n$ für alle $n$. Dann gilt
+    \[ u_n \le (1+c)^n\, u_0 \qquad \text{für alle } n \in ℕ. \]
+  \end{block}
+  \begin{itemize}
+    \item Inhomogen ($u_{n+1} \le (1+c)\,u_n + b$) ist das genau die globale
+          Fehlerabschätzung des expliziten Euler-Verfahrens mit $c = hL$.
+    \item Papierbeweis: eine Induktion mit einer Abschätzungskette.
+    \item Unser Weg: fünf kurze Level führen die Werkzeuge ein, Level 6 ist der
+          Satz.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Die Level im Überblick}
+  \centering\small
+  \begin{tabular}{@{}cllr@{}}
+    \toprule
+    & \textbf{Thema} & \textbf{neu} & \textbf{Zeit} \\
+    \midrule
+    1 & Ungleichungen in \(\mathbb{R}\) & \code{norm\_num}, \code{linarith} & 3 min \\
+    2 & Folgen, Hypothesen mit \code{∀} & \code{exact}, \code{have}, \code{intro} & 3 min \\
+    3 & Rechenketten & \code{ring}, \code{calc} & 4 min \\
+    4 & Monotonie, Lemmata finden & \code{exact?}, \code{gcongr} & 5 min \\
+    5 & Induktion, Bernoulli & \code{induction}, \code{push\_cast}, & 5 min \\
+      & & \code{positivity} & \\
+    6 & \textbf{Gronwall (homogen)} & alles zusammen & 8 min \\
+    \midrule
+    7, 8 & \(e^{nc}\)-Schranke, inhomogen & Selbststudium & \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  Dateien: \code{Arbeitsblatt/LevelN.lean} (mit \code{sorry}),
+  Lösungen in \code{Loesungen/}
+\end{frame}
+
+\begin{frame}[fragile]{Level 1: Ungleichungen in \(\mathbb{R}\)}
+  \begin{minted}{lean4}
+example : (2 : ℝ) + 3 ≤ 6 := by norm_num
+example (x y : ℝ) (h₁ : x ≤ 2) (h₂ : y ≤ 3) : x + y ≤ 5 := by linarith
+  \end{minted}
+  \begin{itemize}
+    \item \code{norm\_num}: rechnet mit konkreten Zahlen.
+    \item \code{linarith}: findet eine nichtnegative Linearkombination der
+          Hypothesen, die der Negation des Ziels widerspricht (Farkas-Zertifikat),
+          und der Kernel prüft sie.
+  \end{itemize}
+  \pointe{\code{(2 : ℝ)} $\to$ \code{2}: jetzt in \(\mathbb{N}\) (Maus über die 2).
+    Hypothese \code{h₂} löschen: \code{linarith} scheitert. \code{0 ≤ x * y}:
+    nichtlinear, \code{linarith} scheitert.}
+\end{frame}
+
+\begin{frame}[fragile]{Level 2: Folgen sind Funktionen}
+  \begin{minted}{lean4}
+example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) : u 1 ≤ u 0 := by
+  exact h 0
+example (u : ℕ → ℝ) (C : ℝ) (h : ∀ n, u n ≤ C) :
+    ∀ n, u n - 1 ≤ C := by
+  intro n
+  have hn : u n ≤ C := h n
+  linarith
+  \end{minted}
+  \begin{itemize}
+    \item Eine Folge ist eine Funktion \code{u : ℕ → ℝ}, eine \code{∀}-Hypothese
+          ebenfalls: \code{h 0 : u (0+1) ≤ u 0}.
+    \item \code{intro}: „Sei $n$ beliebig.“\quad \code{have}: Zwischenergebnis.
+  \end{itemize}
+  \pointe{\code{have h0 := h 0} zeigt \code{u (0 + 1) ≤ u 0}, trotzdem passt es
+    zu \code{u 1}: Lean rechnet \code{0 + 1} selbst aus (definitorische Gleichheit).}
+\end{frame}
+
+\begin{frame}[fragile]{Level 3: Rechenketten mit \texttt{calc} und \texttt{ring}}
+  \begin{minted}{lean4}
+example (c x : ℝ) (n : ℕ) :
+    (1 + c) * ((1 + c) ^ n * x) = (1 + c) ^ (n + 1) * x := by
+  ring
+example (x y z : ℝ) (h₁ : x ≤ y) (h₂ : y + 1 = z) : x ≤ z - 1 := by
+  calc x ≤ y := h₁
+    _ = z - 1 := by linarith
+  \end{minted}
+  \begin{itemize}
+    \item \code{ring}: reine Algebra in kommutativen Ringen, auch mit variablen Exponenten.
+    \item \code{calc}: Kette wie auf Papier, jede Zeile mit eigener Begründung.
+  \end{itemize}
+  \pointe{\code{ring} kennt keine Hypothesen (\code{x = y ⊢ x + 1 = y + 1}
+    scheitert, \code{rw [h]} geht). Falscher \code{calc}-Schritt
+    \code{\_ = z - 2}: Lean meldet genau diese Zeile.}
+\end{frame}
+
+\begin{frame}[fragile]{Level 4: Monotonie der Multiplikation}
+  \begin{minted}{lean4}
+example (a x y : ℝ) (ha : 0 ≤ a) (h : x ≤ y) : a * x ≤ a * y := by
+  exact?      -- sucht in Mathlib nach einem passenden Lemma
+  \end{minted}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Nichtlinear: \code{linarith} hilft nicht.
+        \item \code{mul\_le\_mul\_of\_nonneg\_left :}\\
+              \code{b ≤ c → 0 ≤ a → a * b ≤ a * c}
+        \item Name = Aussage: „mul ≤ mul, falls nonneg, links“
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Drei Wege:
+      \begin{enumerate}
+        \item Lemma kennen
+        \item Lemma finden: \code{exact?}, Loogle, LeanSearch
+        \item Lemma nicht brauchen: \code{gcongr}
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \pointe{\code{exact?} ausprobieren. Argumente vertauschen: Typfehler =
+    Beweisfehler. \code{gcongr} ohne \code{ha}: offenes Teilziel \code{0 ≤ a}.}
+\end{frame}
+
+\begin{frame}[fragile]{Level 5: Induktion}
+  \begin{minted}{lean4}
+example (u : ℕ → ℝ) (h : ∀ n, u (n+1) ≤ u n) (n : ℕ) :
+    u n ≤ u 0 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc u (n+1) ≤ u n := h n
+      _ ≤ u 0 := ih
+  \end{minted}
+  \begin{itemize}
+    \item \code{zero}/\code{succ}: die Konstruktoren von \(\mathbb{N}\); \code{ih} = Induktionsvoraussetzung.
+    \item Bernoulli: \code{↑n} ist \(n\) als reelle Zahl, \code{push\_cast} macht aus
+          \code{↑(n + 1)} die Summe \code{↑n + 1}.
+  \end{itemize}
+  \pointe{Ohne \code{push\_cast}: \code{invalid 'calc' step}. Mathematisch gleich
+    \(\neq\) syntaktisch gleich.}
+\end{frame}
+
+\begin{frame}[fragile]{Level 6: Der Endgegner}
+  \begin{minted}{lean4}
+theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
+    (h : ∀ n, u (n+1) ≤ (1 + c) * u n) (n : ℕ) :
+    u n ≤ (1 + c) ^ n * u 0 := by
+  -- Fahrplan: Induktion über n; im Schritt eine calc-Kette
+  --   u (n+1) ≤ (1 + c) * u n                ← Hypothese h
+  --           ≤ (1 + c) * ((1 + c) ^ n * u 0) ← ih + Level 4
+  --           = (1 + c) ^ (n+1) * u 0          ← ring
+  sorry
+  \end{minted}
+  \pointe{Erst das Gerüst (\code{induction}, \code{calc} mit \code{sorry}), dann
+    Zeile für Zeile schließen. Danach \code{hc} löschen: Welche Zeile wird rot?
+    Gegenbeispiel $c = -2$: $u = (1, -5, 5)$.}
+\end{frame}
+
+\begin{frame}{Zum Selbststudium: Level 7, 8 und Ausblick}
+  \begin{itemize}
+    \item \textbf{Level 7}: $u_0 \ge 0 \;\Rightarrow\; u_n \le e^{nc}\,u_0$
+          \quad (\code{Real.add\_one\_le\_exp}, \code{gcongr})
+    \item \textbf{Level 8}: $u_{n+1} \le (1+c)\,u_n + b \;\Rightarrow\;
+          u_n \le (1+c)^n\,(u_0 + n b)$\\
+          \quad Euler-Fehler; gut als Testfall für KI-gestütztes Beweisen.
+    \item \textbf{Ausblick}: Mathlibs \code{discrete\_gronwall} mit variablen
+          $c_n$, $b_n$ auf unseren Fall spezialisieren.
+  \end{itemize}
+  \vspace{0.5em}
+  Der Branch \code{demo} enthält alle Level gelöst, ein Commit pro Level.
+\end{frame}
+
+% ===========================================================================
+\section{Fazit}
+
+\begin{frame}{Was wir gelernt haben}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Lean}
+      \begin{itemize}
+        \item Aussagen sind Typen, Beweise sind Programme.
+        \item Taktiken sind spezialisierte Suchverfahren, der Kernel prüft.
+        \item Mathlib + \code{exact?}: Man muss nicht alles kennen.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Formalisieren}
+      \begin{itemize}
+        \item Typen genau lesen: \code{-1 ≤ 0} ist eine Aussage über \(\mathbb{Z}\)!
+        \item Mathematisch gleich ist nicht syntaktisch gleich
+              (Klammern, Casts).
+        \item Das grüne Häkchen gilt der \emph{Aussage}, die da steht.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wie geht es weiter?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Zum Weiterlernen}
+      \begin{itemize}
+        \item Arbeitsblatt: Level 7, 8, Ausblick
+        \item \emph{Natural Number Game} und weitere Spiele:
+              \code{adam.math.hhu.de}
+        \item \emph{Mathematics in Lean} (Avigad, Massot)
+        \item Suche: Mathlib-Doku, Loogle, LeanSearch
+        \item Fragen: Lean-Zulip (\code{leanprover.zulipchat.com})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Ideen für die AG}
+      \begin{itemize}
+        \item Euler-Konvergenz komplett formalisieren
+        \item Autoformalisierung eines eigenen Lemmas ausprobieren
+        \item eigenes kleines Lean-Spiel „Numerik-Ungleichungen“
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \centering\large\textbf{Fragen und Diskussion}
+\end{frame}
+
+% ===========================================================================
+\appendix
+\section*{Anhang}
+
+\begin{frame}[fragile]{Anhang: Lösung Level 6}
+  \begin{minted}{lean4}
+theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
+    (h : ∀ n, u (n+1) ≤ (1 + c) * u n) (n : ℕ) :
+    u n ≤ (1 + c) ^ n * u 0 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc u (n+1) ≤ (1 + c) * u n := h n
+      _ ≤ (1 + c) * ((1 + c) ^ n * u 0) :=
+          mul_le_mul_of_nonneg_left ih (by linarith)
+      _ = (1 + c) ^ (n+1) * u 0 := by ring
+  \end{minted}
+\end{frame}
+
+\begin{frame}{Anhang: Spickzettel}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Taktik} & \textbf{wofür} \\
+        \midrule
+        \code{norm\_num} & Rechnen mit Zahlen \\
+        \code{linarith} & lineare (Un-)Gleichungen \\
+        \code{ring} & Algebra, ohne Hypothesen \\
+        \code{rw [h]} & mit Gleichung umschreiben \\
+        \code{gcongr} & Monotonie, Nebenbedingungen \\
+        \code{positivity} & \code{0 ≤ …}, \code{0 < …} \\
+        \code{push\_cast} & Casts nach innen \\
+        \code{simp}, \code{simp?} & vereinfachen (und zeigen wie) \\
+        \code{exact?} & Lemma in Mathlib suchen \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Zeichen} & \textbf{Eingabe} \\
+        \midrule
+        \code{ℝ} \code{ℕ} & \code{\textbackslash R} \code{\textbackslash N} \\
+        \code{≤} & \code{\textbackslash le} \\
+        \code{∀} & \code{\textbackslash forall} \\
+        \code{→} & \code{\textbackslash to} \\
+        \code{h₁} & \code{h\textbackslash 1} \\
+        \code{←} & \code{\textbackslash l} \\
+        \code{⊢} & \code{\textbackslash |-} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

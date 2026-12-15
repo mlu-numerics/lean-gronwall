@@ -55,6 +55,19 @@ Ohne Installation: Die Level-Dateien lassen sich auch in
 <https://live.lean-lang.org> einfügen (Mathlib ist dort verfügbar; Level 7 importiert
 Level 6 – dafür beide Dateien zusammenkopieren).
 
+## Folien
+
+Der Foliensatz zum Vortrag liegt in `folien/` (LaTeX Beamer, Theme *moloch*).
+
+```bash
+cd folien
+latexmk vortrag.tex     # XeLaTeX mit -shell-escape, siehe latexmkrc
+```
+
+Voraussetzungen: TeX Live mit `beamer`, `moloch`, `minted`, `fontspec`,
+`unicode-math` sowie Python-Pygments ab Version 2.18 (Lean-4-Hervorhebung).
+Für Lean-Code wird die Schrift *DejaVu Sans Mono* verwendet, falls vorhanden.
+
 ## Versionen
 
 Geprüft mit Lean `v4.36.0` und Mathlib `v4.36.0` (alle Lösungen kompilieren ohne `sorry`). Mathlib benennt Lemmata

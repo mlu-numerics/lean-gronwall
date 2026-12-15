@@ -61,11 +61,12 @@ Der Foliensatz zum Vortrag liegt in `folien/` (LaTeX Beamer, Theme *moloch*).
 
 ```bash
 cd folien
-latexmk vortrag.tex     # XeLaTeX mit -shell-escape, siehe latexmkrc
+latexmk vortrag.tex     # XeLaTeX, siehe latexmkrc
 ```
 
-Voraussetzungen: TeX Live mit `beamer`, `moloch`, `minted`, `fontspec`,
-`unicode-math` sowie Python-Pygments ab Version 2.18 (Lean-4-Hervorhebung).
+Voraussetzungen: TeX Live mit `beamer`, `moloch`, `listings`, `fontspec` und
+`unicode-math`; keine externen Programme nötig. Indizes in Lean-Code auf den
+Folien werden als `h(*₁*)` geschrieben (Grund: siehe Kommentar in `vortrag.tex`).
 Für Lean-Code wird die Schrift *DejaVu Sans Mono* verwendet, falls vorhanden.
 
 ## Versionen

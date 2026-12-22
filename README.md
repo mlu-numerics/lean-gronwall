@@ -96,6 +96,13 @@ done
 git checkout stufe-6
 ```
 
+## Einsatz von KI
+
+Arbeitsblatt, Lösungen und Folien sind mit Unterstützung des KI-Assistenten
+Claude (Anthropic) entstanden und vom Autor durchgesehen und überarbeitet worden.
+Alle Lean-Beweise werden beim `lake build` vom Lean-Kernel vollständig geprüft;
+Commits mit KI-Beteiligung sind mit `Co-Authored-By: Claude` gekennzeichnet.
+
 ## Quellen und Dank
 
 * T. H. Gronwall: Note on the derivatives with respect to a parameter of the

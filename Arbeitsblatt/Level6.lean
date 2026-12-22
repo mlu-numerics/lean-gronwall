@@ -6,6 +6,10 @@ import Mathlib
 **Satz.** Sei `(uₙ)` eine reelle Folge und `c ≥ 0` mit
 `u_{n+1} ≤ (1 + c) uₙ` für alle `n`. Dann gilt `uₙ ≤ (1 + c)ⁿ u₀`.
 
+Das ist ein einfacher Spezialfall der diskreten Analoga der Gronwall-Ungleichung,
+vgl. D. Willett, J. S. W. Wong, Monatsh. Math. 69 (1965), 362–367,
+doi:10.1007/BF01297622.
+
 Hier kommt alles zusammen: Induktion (Level 5), `∀`-Hypothesen (Level 2),
 `calc` und `ring` (Level 3) und die Monotonie der Multiplikation (Level 4).
 

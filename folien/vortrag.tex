@@ -59,6 +59,8 @@
   escapeinside={(*}{*)},
 }
 \newcommand{\code}[1]{\texttt{#1}}
+% Verweis auf die Quellenfolie im Anhang
+\newcommand{\q}[1]{\textsuperscript{\color{gray}[#1]}}
 
 % Infoview-Attrappe
 \setbeamercolor{infoview}{bg=leanbg,fg=black}
@@ -124,9 +126,9 @@
       \begin{itemize}
         \item rund 190\,000 Sätze, 70\,000 Definitionen
         \item von Gruppentheorie bis Maßtheorie
-        \item enthält seit 2026 sogar die \emph{diskrete Gronwall-Ungleichung}
+        \item enthält seit 2026 sogar die \emph{diskrete Gronwall-Ungleichung}\q{3}
       \end{itemize}
-      {\footnotesize (Stand: Mathlib v4.36.0)}
+      {\footnotesize (eigene Zählung im Quelltext von Mathlib v4.36.0)}
     \end{column}
   \end{columns}
 \end{frame}
@@ -134,13 +136,13 @@
 \begin{frame}{Warum gerade jetzt?}
   \begin{itemize}
     \item \textbf{Große Formalisierungen} sind machbar geworden: Liquid Tensor
-          Experiment (Scholze, 2022), PFR-Vermutung (Tao u.\,a., 2023).
+          Experiment (Scholze, 2022)\q{4}, PFR-Vermutung (Tao u.\,a., 2023)\q{5}.
     \item \textbf{Fermats letzter Satz} (Sept.\ 2026): erster vollständiger
           Lean-Beweis, von Claude in 11 Tagen weitgehend autonom erstellt
-          (13 Mio.\ Zeilen Lean).
+          (13 Mio.\ Zeilen Lean)\q{6}.
     \item \textbf{Riemann-Vermutung} (Nov.\ 2026): L.\ Alpöge veröffentlicht mit
           Claude einen Lean-Beweis (17 Mio.\ Zeilen), Lean FRO und Mathlib
-          Initiative bestätigen am Folgetag Aussage \emph{und} Beweis.
+          Initiative bestätigen am Folgetag Aussage \emph{und} Beweis\q{7}.
     \item Das Verstehen der Beweise durch Menschen läuft noch, die
           \emph{Korrektheit} ist bereits maschinell gesichert.
   \end{itemize}
@@ -254,7 +256,7 @@ lake build            # 3. alles prüfen
 \section{Live: Die diskrete Gronwall-Ungleichung}
 
 \begin{frame}{Das Ziel der Demo}
-  \begin{block}{Satz (diskrete Gronwall-Ungleichung, homogen)}
+  \begin{block}{Satz (diskrete Gronwall-Ungleichung, homogen)\q{1,2}}
     Sei $c \ge 0$ und $(u_n)$ eine reelle Folge mit
     $u_{n+1} \le (1+c)\,u_n$ für alle $n$. Dann gilt
     \[ u_n \le (1+c)^n\, u_0 \qquad \text{für alle } n \in ℕ. \]
@@ -480,11 +482,10 @@ theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
       \textbf{Zum Weiterlernen}
       \begin{itemize}
         \item Arbeitsblatt: Level 7, 8, Ausblick
-        \item \emph{Natural Number Game} und weitere Spiele:
-              \code{adam.math.hhu.de}
-        \item \emph{Mathematics in Lean} (Avigad, Massot)
-        \item Suche: Mathlib-Doku, Loogle, LeanSearch
-        \item Fragen: Lean-Zulip (\code{leanprover.zulipchat.com})
+        \item \emph{Natural Number Game} und weitere Spiele\q{8}
+        \item \emph{Mathematics in Lean} (Avigad, Massot)\q{9}
+        \item Suche: Mathlib-Doku, Loogle, LeanSearch\q{10}
+        \item Fragen: Lean-Zulip\q{11}
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -517,6 +518,38 @@ theorem gronwall_homogen (u : ℕ → ℝ) (c : ℝ) (hc : 0 ≤ c)
           mul_le_mul_of_nonneg_left ih (by linarith)
       _ = (1 + c) ^ (n+1) * u 0 := by ring
   \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Anhang: Quellen und Links}
+  \scriptsize
+  \begin{enumerate}
+    \setlength{\itemsep}{0pt}
+    \item[{[1]}] T.\,H.\ Gronwall: Note on the derivatives with respect to a
+          parameter of the solutions of a system of differential equations.
+          \emph{Ann.\ of Math.}\ 20 (1919), 292--296.
+    \item[{[2]}] D.\ Willett, J.\,S.\,W.\ Wong: On the discrete analogues of some
+          generalizations of Gronwall's inequality. \emph{Monatsh.\ Math.}\ 69
+          (1965), 362--367. \code{doi:10.1007/BF01297622}
+    \item[{[3]}] D.\ Osele: \code{Mathlib.Analysis.ODE.DiscreteGronwall} (2026).
+          \code{leanprover-community.github.io/mathlib4\_docs}
+    \item[{[4]}] Lean-Community: Completion of the Liquid Tensor Experiment (14.\,7.\,2022).
+          \code{leanprover-community.github.io/blog/posts/lte-final}
+    \item[{[5]}] T.\ Tao u.\,a.: Formalisierung der PFR-Vermutung, abgeschlossen
+          am 5.\,12.\,2023. \code{github.com/teorth/pfr}
+    \item[{[6]}] Anthropic: Formalizing Fermat's Last Theorem (4.\,9.\,2026).
+          \code{anthropic.com/news/formalizing-fermats-last-theorem}
+    \item[{[7]}] Lean FRO, Mathlib Initiative: Lean verification of the Riemann
+          Hypothesis (21.\,11.\,2026).
+          \code{leanprover-community.github.io/blog/posts/riemann-hypothesis}
+    \item[{[8]}] Lean Game Server der HHU Düsseldorf: \code{adam.math.hhu.de}
+          (auch Vorbild für den Aufbau des Arbeitsblatts in Levels)
+    \item[{[9]}] J.\ Avigad, P.\ Massot: \emph{Mathematics in Lean}.
+          \code{leanprover-community.github.io/mathematics\_in\_lean}
+    \item[{[10]}] Loogle: \code{loogle.lean-lang.org}\quad
+          LeanSearch: \code{leansearch.net}
+    \item[{[11]}] Lean-Zulip: \code{leanprover.zulipchat.com}\quad
+          Lean: \code{lean-lang.org}
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{Anhang: Spickzettel}

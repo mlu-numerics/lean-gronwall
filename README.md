@@ -95,3 +95,13 @@ for L in Level1 Level2 Level3 Level4 Level5 Level6 Level7 Level8 Ausblick; do
 done
 git checkout stufe-6
 ```
+
+## Lizenz
+
+Copyright 2026 Raphael Kruse, Martin-Luther-Universität Halle-Wittenberg.
+
+* **Lean-Code** (`Arbeitsblatt/`, `Loesungen/`, `*.lean`, Projektdateien):
+  [Apache License 2.0](LICENSE) – dieselbe Lizenz wie Lean und Mathlib.
+* **Folien und Texte** (`folien/`, diese README):
+  [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](folien/LICENSE).
+  Weiterverwendung und Bearbeitung sind erlaubt, sofern der Urheber genannt wird.

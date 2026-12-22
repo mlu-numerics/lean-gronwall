@@ -3,7 +3,8 @@ import Mathlib
 /-!
 # Ausblick – Mathlib kann das schon
 
-Seit 2026 enthält Mathlib die Datei `Mathlib.Analysis.ODE.DiscreteGronwall` mit
+Seit 2026 enthält Mathlib die Datei `Mathlib.Analysis.ODE.DiscreteGronwall`
+(Autor: Dennj Osele) mit
 
 * `discrete_gronwall_prod_general` – Produktform über geordneten Halbringen,
 * `discrete_gronwall` – Exponentialform über `ℝ` mit variablen `c n`, `b n`,

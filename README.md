@@ -96,6 +96,26 @@ done
 git checkout stufe-6
 ```
 
+## Quellen und Dank
+
+* T. H. Gronwall: Note on the derivatives with respect to a parameter of the
+  solutions of a system of differential equations. *Ann. of Math.* 20 (1919), 292–296.
+* D. Willett, J. S. W. Wong: On the discrete analogues of some generalizations
+  of Gronwall's inequality. *Monatsh. Math.* 69 (1965), 362–367.
+  [doi:10.1007/BF01297622](https://doi.org/10.1007/BF01297622)
+* D. Osele: [`Mathlib.Analysis.ODE.DiscreteGronwall`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/ODE/DiscreteGronwall.html)
+  (2026) – die diskrete Gronwall-Ungleichung in Mathlib, verwendet in `Ausblick.lean`.
+* [Lean](https://lean-lang.org) und [Mathlib](https://github.com/leanprover-community/mathlib4)
+  (Apache 2.0).
+* Der Aufbau in Levels ist angelehnt an die Lean-Spiele des
+  [Lean Game Server](https://adam.math.hhu.de/) der HHU Düsseldorf.
+* Zum Weiterlernen: J. Avigad, P. Massot,
+  [*Mathematics in Lean*](https://leanprover-community.github.io/mathematics_in_lean/);
+  Lemmasuche mit [Loogle](https://loogle.lean-lang.org) und [LeanSearch](https://leansearch.net).
+
+Die übrigen Quellen des Vortrags (Liquid Tensor Experiment, PFR, Fermat,
+Riemann-Vermutung) stehen auf der Folie „Quellen und Links“ im Anhang.
+
 ## Lizenz
 
 Copyright 2026 Raphael Kruse, Martin-Luther-Universität Halle-Wittenberg.

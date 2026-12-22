@@ -238,14 +238,14 @@ example (x y : ℝ) (h(*₁*) : x ≤ 2) (h(*₂*) : y ≤ 3) : x + y ≤ 5 := b
   \begin{lstlisting}[language={},morecomment={[l]\#}]
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh   # 1. elan
 git clone https://github.com/mlu-numerics/lean-gronwall.git
-cd lean-gronwall
-lake exe cache get    # 2. vorkompilierte Mathlib (sonst Stunden!)
-lake build            # 3. alles prüfen
+cd lean-gronwall      # 2. Repo klonen
+lake exe cache get    # 3. Mathlib-Cache laden (sonst Stunden!)
+lake build            # 4. alles prüfen
   \end{lstlisting}
   \begin{itemize}
     \item \textbf{elan} verwaltet Lean-Versionen (pro Projekt, siehe \code{lean-toolchain}).
     \item \textbf{lake} ist Build-System und Paketmanager (\code{lakefile.toml}).
-    \item 4.\enspace\textbf{Editor}: VS Code + Erweiterung \emph{lean4},
+    \item \textbf{Editor}: VS Code + Erweiterung \emph{lean4},
           oder NeoVim + \code{lean.nvim}.
     \item Ohne Installation: \code{live.lean-lang.org} im Browser.
     \item Platzbedarf ca.\ 6\,GB, Arbeitsspeicher ab 8\,GB empfohlen.
